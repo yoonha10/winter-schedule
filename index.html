@@ -30,14 +30,14 @@
     --radius-md: 16px;
     --radius-sm: 12px;
     --shadow: 0 12px 30px rgba(46, 84, 128, .09), 0 2px 6px rgba(46, 84, 128, .04);
-    --hour-h: 46px;
+    --hour-h: 44px;
   }
 
   @media (max-height: 820px) and (min-width: 900px) {
-    :root { --hour-h: 40px; }
+    :root { --hour-h: 38px; }
   }
   @media (max-width: 560px) {
-    :root { --hour-h: 38px; }
+    :root { --hour-h: 36px; }
   }
 
   * { box-sizing: border-box; }
@@ -93,7 +93,7 @@
     line-height: 1.2;
     white-space: nowrap;
   }
-  .brand-sub { margin: 3px 0 0; font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+  .brand-sub { margin: 3px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-2); line-height: 1.35; }
 
   .topbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
@@ -158,7 +158,29 @@
   .seg-btn.active { background: var(--ink); color: #fff; box-shadow: 0 2px 6px rgba(27, 36, 50, .25); }
 
   /* ── 날짜 이동 ─────────────────────────── */
-  .datenav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .datenav { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+  .week-nav { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .day-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; flex: 1 1 auto; }
+  .week-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(46, 84, 128, .05);
+    font-size: 13px; font-weight: 800; color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .week-btn:active { transform: scale(.96); }
+  .week-range {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 34px; padding: 0 11px;
+    border-radius: 999px;
+    background: #fff; border: 1px solid var(--line);
+    font-size: 12.5px; font-weight: 800; color: var(--ink-2);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .week-range.this-week { background: #EFF6FF; border-color: #BFDBFE; color: var(--blue-deep); }
   .nav-btn {
     width: 46px; height: 46px;
     border-radius: 15px;
@@ -171,8 +193,9 @@
     padding: 0 0 3px;
   }
   .nav-btn:active { transform: scale(.96); }
-  .date-info { display: flex; align-items: center; gap: 8px; padding: 0 4px; min-width: 0; }
+  .date-info { display: flex; align-items: center; gap: 4px 8px; padding: 0 2px; min-width: 0; flex-wrap: wrap; }
   .date-label { font-size: clamp(19px, 2.1vw, 23px); font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .date-label.holiday { color: var(--red); }
   .date-chip {
     font-size: 12px; font-weight: 800;
     padding: 4px 10px;
@@ -180,6 +203,21 @@
     background: #DBEAFE; color: var(--blue-deep);
     white-space: nowrap;
   }
+  .date-tags { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .tag {
+    display: inline-flex; align-items: center;
+    min-height: 24px; padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 11.5px; font-weight: 800; line-height: 1.3;
+    white-space: nowrap;
+  }
+  .tag-holiday { background: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+  .tag-vac-start { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
+  .tag-vac-pre { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+  .tag-off { background: #FFF7ED; color: #9A3412; border-color: #FED7AA; }
+  .tag-open { background: #DBEAFE; color: #1D4ED8; border-color: #BFDBFE; }
+  .tag-done { background: #EEF2FF; color: #4338CA; border-color: #C7D2FE; }
   .today-btn {
     margin-left: 2px;
     min-height: 44px;
@@ -191,6 +229,28 @@
     font-size: 13.5px; font-weight: 800;
   }
   .today-btn:disabled { opacity: .45; cursor: default; }
+
+  @media (max-width: 640px) {
+    .week-nav { width: 100%; }
+    .week-range { flex: 1 1 auto; }
+    .day-nav {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 46px minmax(0, 1fr) 46px auto;
+      grid-template-areas:
+        "prev date next today"
+        "tags tags tags tags";
+      align-items: center;
+      gap: 6px;
+    }
+    #prevBtn { grid-area: prev; }
+    .day-nav .date-info { grid-area: date; justify-content: center; flex-wrap: nowrap; gap: 4px 6px; }
+    #dateTags { grid-area: tags; }
+    #nextBtn { grid-area: next; }
+    #todayBtn { grid-area: today; margin-left: 0; }
+    .date-label { font-size: clamp(14.5px, 4.5vw, 17.5px); }
+    #dateTags:empty { display: none; }
+  }
 
   /* ── 에러 배너 ──────────────────────────── */
   .error-banner {
@@ -329,6 +389,13 @@
   }
 
   /* ── 시간표 ─────────────────────────────── */
+  .tt-meta { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px 8px; flex-wrap: wrap; }
+  .tt-week {
+    font-size: 12px; font-weight: 800; color: var(--blue-deep);
+    background: #EFF6FF; border: 1px solid #BFDBFE;
+    border-radius: 999px; padding: 2px 9px;
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
   .tt-note { font-size: 12px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
   .tt { min-width: 0; }
   .tt-head { display: flex; gap: 6px; margin-bottom: 6px; }
@@ -342,9 +409,9 @@
   }
   .tt-dayhead .wd { font-size: 13.5px; font-weight: 800; line-height: 1.15; }
   .tt-dayhead .dt { font-size: 11px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .tt-dayhead .hd-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 3px; margin-top: 2px; min-height: 0; }
   .tt-dayhead .today-tag {
     display: none;
-    margin-top: 2px;
     padding: 1px 7px;
     border-radius: 999px;
     background: var(--blue);
@@ -352,15 +419,27 @@
     font-size: 10px; font-weight: 800;
     line-height: 1.5;
   }
+  .tt-dayhead .hd-tag {
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 9.5px; font-weight: 800;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .tt-dayhead .hd-holiday { background: #FEE2E2; color: #B91C1C; }
+  .tt-dayhead .hd-vac { background: #DCFCE7; color: #166534; }
+  .tt-dayhead .hd-open { background: #DBEAFE; color: #1D4ED8; }
   .tt-dayhead.today { background: #EFF6FF; }
   .tt-dayhead.today .wd { color: var(--blue-deep); }
   .tt-dayhead.today .today-tag { display: inline-block; }
   .tt-dayhead.today .dt { color: var(--blue-deep); }
   .tt-dayhead.selected { box-shadow: inset 0 0 0 2px rgba(59, 130, 246, .5); }
   .tt-dayhead.selected .wd { color: var(--blue-deep); }
+  .tt-dayhead.holiday { background: #FFF5F5; }
+  .tt-dayhead.holiday .wd, .tt-dayhead.holiday .dt { color: var(--red); }
 
   .tt-body { display: flex; gap: 6px; }
-  .tt-axis { position: relative; flex: 0 0 40px; height: calc(13 * var(--hour-h)); }
+  .tt-axis { position: relative; flex: 0 0 40px; height: calc(14 * var(--hour-h)); }
   .tt-axis span {
     position: absolute; right: 2px;
     transform: translateY(-50%);
@@ -369,14 +448,17 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  .tt-axis span.first { transform: translateY(-15%); color: var(--ink-2); font-weight: 800; }
   .tt-axis span.last { transform: translateY(-100%); }
 
-  .tt-cols { position: relative; flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; height: calc(13 * var(--hour-h)); }
+  .tt-cols { position: relative; flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; height: calc(14 * var(--hour-h)); }
   .tt-lines {
     position: absolute; inset: 0;
     z-index: 1;
     pointer-events: none;
     border-radius: 10px;
+    border-top: 1.5px solid rgba(100, 116, 139, .55);
+    border-bottom: 1px solid rgba(148, 163, 184, .35);
     background-image: repeating-linear-gradient(
       to bottom,
       rgba(148, 163, 184, .30) 0,
@@ -393,6 +475,30 @@
   }
   .tt-col.today { background: rgba(59, 130, 246, .08); }
   .tt-col.selected { box-shadow: inset 0 0 0 2px rgba(59, 130, 246, .45); }
+  .tt-col.holiday { background: rgba(239, 68, 68, .06); }
+  .tt-col.school-off { background: rgba(99, 102, 241, .055); }
+
+  .off-card {
+    position: absolute; left: 5px; right: 5px; top: 26%;
+    z-index: 2;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 12px 5px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .94);
+    border: 1.5px dashed #FCA5A5;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, .08);
+    text-align: center;
+    word-break: keep-all;
+  }
+  .off-card .oc-emoji { font-size: 20px; line-height: 1; }
+  .off-card .oc-title { font-size: clamp(10.5px, 1.05vw, 12.5px); font-weight: 800; color: #B91C1C; line-height: 1.25; }
+  .off-card .oc-sub { font-size: clamp(9.5px, .95vw, 10.5px); font-weight: 700; color: #DC2626; line-height: 1.3; }
+  .off-card.open-card { border-color: #93C5FD; box-shadow: 0 4px 12px rgba(59, 130, 246, .10); }
+  .off-card.open-card .oc-title { color: #1D4ED8; }
+  .off-card.open-card .oc-sub { color: #2563EB; }
+  .off-card.after-card { border-color: #C7D2FE; box-shadow: 0 4px 12px rgba(99, 102, 241, .08); }
+  .off-card.after-card .oc-title { color: #4338CA; }
+  .off-card.after-card .oc-sub { color: #4F46E5; }
 
   .block {
     position: absolute; left: 0; right: 0;
@@ -475,11 +581,23 @@
     color: var(--amber);
     filter: drop-shadow(0 1px 2px rgba(245, 158, 11, .45));
   }
+  .stamp-day .sd-tag {
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 8.5px; font-weight: 800; line-height: 1.6;
+    white-space: nowrap;
+  }
+  .stamp-day .sd-tag.holiday { background: #FEE2E2; color: #B91C1C; }
+  .stamp-day .sd-tag.open { background: #DBEAFE; color: #1D4ED8; }
   .stamp-day.today { border-color: #93C5FD; background: #F5FAFF; }
   .stamp-day.today .sd-name { color: var(--blue-deep); }
   .stamp-day.selected { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59, 130, 246, .18); }
   .stamp-day.complete { background: #FFFBEB; border-color: #FCD34D; }
   .stamp-day.we .sd-name { color: #C08A5A; }
+  .stamp-day.holiday:not(.complete) { background: #FFF5F5; border-color: #FECACA; }
+  .stamp-day.holiday .sd-name, .stamp-day.holiday .sd-date { color: var(--red); }
+  .stamp-day.open-day { border-color: #93C5FD; }
+  .stamp-day.open-day .sd-date { color: var(--blue-deep); }
   .stamp-total { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--ink-2); text-align: right; }
 
   @media (max-width: 1100px) {
@@ -565,7 +683,7 @@
       <div class="brand-icon" aria-hidden="true">🗓️</div>
       <div class="brand-text">
         <h1>호준이 겨울방학 시간표</h1>
-        <p class="brand-sub">매일 할 일 체크 · 엄마랑 함께 채워요</p>
+        <p class="brand-sub">겨울방학 12/31–1/24 · 방학 스케줄 ~1/22 · 1/25 개학</p>
       </div>
     </div>
     <div class="topbar-controls">
@@ -583,13 +701,21 @@
   </header>
 
   <div class="datenav">
-    <button id="prevBtn" type="button" class="nav-btn" aria-label="이전 날짜">‹</button>
-    <div class="date-info">
-      <span id="dateLabel" class="date-label">—</span>
-      <span id="dateChip" class="date-chip" hidden>오늘</span>
+    <div class="week-nav" role="group" aria-label="주 단위 이동">
+      <button id="prevWeekBtn" type="button" class="week-btn" aria-label="지난주로 이동">« 지난주</button>
+      <span id="weekRange" class="week-range" aria-live="polite">—</span>
+      <button id="nextWeekBtn" type="button" class="week-btn" aria-label="다음주로 이동">다음주 »</button>
     </div>
-    <button id="nextBtn" type="button" class="nav-btn" aria-label="다음 날짜">›</button>
-    <button id="todayBtn" type="button" class="today-btn">오늘</button>
+    <div class="day-nav">
+      <button id="prevBtn" type="button" class="nav-btn" aria-label="이전 날짜">‹</button>
+      <div class="date-info">
+        <span id="dateLabel" class="date-label">—</span>
+        <span id="dateChip" class="date-chip" hidden>오늘</span>
+      </div>
+      <span id="dateTags" class="date-tags"></span>
+      <button id="nextBtn" type="button" class="nav-btn" aria-label="다음 날짜">›</button>
+      <button id="todayBtn" type="button" class="today-btn">오늘</button>
+    </div>
   </div>
 
   <div id="errorBanner" class="error-banner" role="alert" hidden>
@@ -628,7 +754,10 @@
     <section class="card timetable-card" aria-labelledby="ttTitle">
       <div class="card-head">
         <h2 id="ttTitle">월~금 시간표</h2>
-        <span class="tt-note" id="ttNote">10:00 – 23:00</span>
+        <span class="tt-meta">
+          <span class="tt-week" id="ttWeek">—</span>
+          <span class="tt-note" id="ttNote">09:00 – 23:00</span>
+        </span>
       </div>
       <div class="tt">
         <div class="tt-head" id="ttHead"><div class="tt-spacer" aria-hidden="true"></div></div>
@@ -693,17 +822,24 @@
     { key: 'reading', label: '책읽기',     sub: '자기 전까지 완료',               emoji: '📖', dot: '책' }
   ];
 
-  var DAY_START = 10 * 60;   // 10:00
+  var DAY_START = 9 * 60;    // 09:00
   var DAY_END = 23 * 60;     // 23:00
-  var DAY_SPAN = DAY_END - DAY_START; // 780분
+  var DAY_SPAN = DAY_END - DAY_START; // 840분 (09:00–23:00, 14시간)
+
+  // 겨울방학: 2026-12-31(목) ~ 2027-01-24(일) · 방학 시간표 평일 3주(~2027-01-22) · 2027-01-25(월) 개학식
+  var ACADEMY_VACATION_END = '2026-12-31'; // 이 날짜까지 어반학원 휴원(어반국어·Voca 숨김)
+  var VACATION_SCHEDULE_END = '2027-01-22'; // 방학 시간표 마지막 평일
+  var SCHOOL_START = '2027-01-25';          // 개학식
+  var HOLIDAYS = { '2026-12-25': '성탄절', '2027-01-01': '신정' };
+  var HOLIDAY_OFF = { '2027-01-01': true }; // 스케줄 블록을 모두 쉬는 공휴일
 
   // days: 0=월 … 4=금
   var SCHEDULE = [
-    { label: 'Voca',            days: [0, 1, 2, 3, 4], start: 10 * 60 + 30, end: 12 * 60,       color: 'blue' },
+    { label: 'Voca',            days: [0, 1, 2, 3, 4], start: 10 * 60 + 30, end: 12 * 60,       color: 'blue',   academy: true },
     { label: '점심시간 · 201동', days: [0, 1, 2, 3, 4], start: 12 * 60,      end: 14 * 60,       color: 'orange' },
     { label: '테니스',           days: [0, 1, 4],       start: 14 * 60 + 30, end: 15 * 60,       color: 'green' },
-    { label: '어반국어',         days: [2, 3],          start: 14 * 60 + 30, end: 16 * 60,       color: 'rose' },
-    { label: '오늘의 학습',      days: [0, 1, 2, 3, 4], start: 18 * 60 + 30, end: 19 * 60,       color: 'teal', task: 'study' },
+    { label: '어반국어',         days: [2, 3],          start: 14 * 60 + 30, end: 16 * 60,       color: 'rose',   academy: true },
+    { label: '오늘의 학습',      days: [0, 1, 2, 3, 4], start: 18 * 60 + 30, end: 19 * 60,       color: 'teal',   task: 'study' },
     { label: '저녁시간',         days: [0, 1, 2, 3, 4], start: 19 * 60,      end: 20 * 60,       color: 'orange' },
     { label: '화상영어',         days: [0, 2, 4],       start: 20 * 60 + 45, end: 21 * 60 + 15,  color: 'purple' },
     { label: '화상영어',         days: [1, 3],          start: 22 * 60 + 15, end: 22 * 60 + 30,  color: 'purple' }
@@ -722,11 +858,15 @@
   var refreshBtn = $('refreshBtn');
   var orientLandscapeBtn = $('orientLandscape');
   var orientPortraitBtn = $('orientPortrait');
+  var prevWeekBtn = $('prevWeekBtn');
+  var nextWeekBtn = $('nextWeekBtn');
+  var weekRangeEl = $('weekRange');
   var prevBtn = $('prevBtn');
   var nextBtn = $('nextBtn');
   var todayBtn = $('todayBtn');
   var dateLabelEl = $('dateLabel');
   var dateChipEl = $('dateChip');
+  var dateTagsEl = $('dateTags');
   var errorBannerEl = $('errorBanner');
   var errRetryBtn = $('errRetryBtn');
   var checkTitleEl = $('checkTitle');
@@ -739,6 +879,7 @@
   var ttAxisEl = $('ttAxis');
   var ttColsEl = $('ttCols');
   var ttNoteEl = $('ttNote');
+  var ttWeekEl = $('ttWeek');
   var nowLineEl = $('nowLine');
   var nowLabelEl = $('nowLabel');
   var stampTitleEl = $('stampTitle');
@@ -766,6 +907,11 @@
   }
   function hm(mins) { return Math.floor(mins / 60) + ':' + pad2(mins % 60); }
   function hhmm(d) { return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function isAcademyVacation(dk) { return dk <= ACADEMY_VACATION_END; }
+  function isHolidayOff(dk) { return !!HOLIDAY_OFF[dk]; }
+  function isAfterSchoolStart(dk) { return dk >= SCHOOL_START; }
+  function shortMd(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function weekRangeShort(monday) { return shortMd(parseYmd(monday)) + ' – ' + shortMd(parseYmd(addDays(monday, 6))); }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -1096,12 +1242,30 @@
     var wd = WD[d.getDay()];
     var nowY = new Date().getFullYear();
     dateLabelEl.textContent = (d.getFullYear() !== nowY ? d.getFullYear() + '년 ' : '') + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + wd + ')';
+    var hol = HOLIDAYS[dk] || '';
+    dateLabelEl.classList.toggle('holiday', !!hol);
 
     var diff = dayDiff(dk, state.todayKey);
     var chip = diff === 0 ? '오늘' : diff === -1 ? '어제' : diff === 1 ? '내일' : '';
     dateChipEl.hidden = !chip;
     dateChipEl.textContent = chip;
     todayBtn.disabled = (diff === 0);
+
+    var mon = mondayOf(dk);
+    var range = weekRangeShort(mon);
+    weekRangeEl.textContent = range;
+    weekRangeEl.classList.toggle('this-week', mon === mondayOf(state.todayKey));
+    weekRangeEl.setAttribute('aria-label', '보고 있는 주 ' + range);
+
+    var tags = [];
+    if (hol) tags.push('<span class="tag tag-holiday">' + esc(hol) + '</span>');
+    if (dk === ACADEMY_VACATION_END) tags.push('<span class="tag tag-vac-start">방학 시작 · 어반·Voca 휴원</span>');
+    else if (dk < ACADEMY_VACATION_END) tags.push('<span class="tag tag-vac-pre">방학 전 · 12/31 시작</span>');
+    if (isHolidayOff(dk)) tags.push('<span class="tag tag-off">스케줄 쉬는 날</span>');
+    if (dk === SCHOOL_START) tags.push('<span class="tag tag-open">개학식</span>');
+    else if (isAfterSchoolStart(dk)) tags.push('<span class="tag tag-done">방학 종료 · 학기 중</span>');
+    if (dk === VACATION_SCHEDULE_END) tags.push('<span class="tag tag-open">방학 스케줄 마지막 날</span>');
+    dateTagsEl.innerHTML = tags.join('');
 
     var mode = currentMode();
     app.classList.toggle('mode-landscape', mode === 'landscape');
@@ -1145,19 +1309,39 @@
 
     var d = parseYmd(dk);
     checkTitleEl.textContent = (dk === state.todayKey) ? '오늘의 할 일' : ((d.getMonth() + 1) + '월 ' + d.getDate() + '일 할 일');
+
+    if (taskEls.study) {
+      var subEl = taskEls.study.querySelector('.task-sub');
+      if (subEl) {
+        var noStudyBlock = isHolidayOff(dk) || isAfterSchoolStart(dk);
+        subEl.textContent = noStudyBlock
+          ? (isAfterSchoolStart(dk) ? '개학 후에도 매일 체크해요' : '휴일에도 매일 하는 학습')
+          : TASKS[0].sub;
+      }
+    }
   }
 
   function renderTimetable() {
     var monday = mondayOf(state.selectedDate);
     var dates5 = [0, 1, 2, 3, 4].map(function (i) { return addDays(monday, i); });
+    ttWeekEl.textContent = weekRangeShort(monday) + ' 주';
 
     for (var i = 0; i < 5; i++) {
       var dk = dates5[i];
       var d = parseYmd(dk);
       var h = dayHeadEls[i];
+      var hol = HOLIDAYS[dk] || '';
       h.querySelector('.dt').textContent = (d.getMonth() + 1) + '/' + d.getDate();
       h.classList.toggle('today', dk === state.todayKey);
       h.classList.toggle('selected', dk === state.selectedDate);
+      h.classList.toggle('holiday', !!hol);
+      var holTag = h.querySelector('.hd-holiday');
+      holTag.hidden = !hol;
+      holTag.textContent = hol;
+      var vacTag = h.querySelector('.hd-vac');
+      vacTag.hidden = (dk !== ACADEMY_VACATION_END);
+      var openTag = h.querySelector('.hd-open');
+      openTag.hidden = (dk !== SCHOOL_START);
     }
 
     for (var j = 0; j < 5; j++) {
@@ -1166,10 +1350,37 @@
       col.innerHTML = '';
       col.classList.toggle('today', dateKey === state.todayKey);
       col.classList.toggle('selected', dateKey === state.selectedDate);
+      var offDay = isHolidayOff(dateKey);
+      var acadOff = isAcademyVacation(dateKey);
+      var afterSchool = isAfterSchoolStart(dateKey);
+      col.classList.toggle('holiday', offDay);
+      col.classList.toggle('school-off', afterSchool);
+
+      if (offDay) {
+        var hc = document.createElement('div');
+        hc.className = 'off-card holiday-card';
+        hc.innerHTML = '<span class="oc-emoji" aria-hidden="true">🎍</span>' +
+          '<strong class="oc-title">' + esc(HOLIDAYS[dateKey] || '휴일') + ' · 휴일</strong>' +
+          '<span class="oc-sub">스케줄 쉬는 날</span>';
+        col.appendChild(hc);
+        continue;
+      }
+      if (afterSchool) {
+        var oc = document.createElement('div');
+        var isOpenDay = (dateKey === SCHOOL_START);
+        oc.className = 'off-card ' + (isOpenDay ? 'open-card' : 'after-card');
+        oc.innerHTML = isOpenDay
+          ? '<span class="oc-emoji" aria-hidden="true">🎒</span><strong class="oc-title">개학식</strong><span class="oc-sub">새 학기 시작</span>'
+          : '<span class="oc-emoji" aria-hidden="true">📚</span><strong class="oc-title">방학 종료 ·<br>학기 중</strong><span class="oc-sub">개학식 1/25 이후</span>';
+        col.appendChild(oc);
+        continue;
+      }
+
       var rec = effectiveRecord(dateKey);
       for (var s = 0; s < SCHEDULE.length; s++) {
         var blk = SCHEDULE[s];
         if (blk.days.indexOf(j) === -1) continue;
+        if (acadOff && blk.academy) continue;
         var done = (blk.task === 'study') && !!rec.study;
         var el = document.createElement('div');
         el.className = 'block blk-' + blk.color + (done ? ' done' : '');
@@ -1188,8 +1399,13 @@
       }
     }
 
-    var wd = (parseYmd(state.selectedDate).getDay() + 6) % 7; // 0=월 … 6=일
-    ttNoteEl.textContent = (wd >= 5) ? '토·일은 자유시간! 시간표는 월~금만 있어요' : '10:00 – 23:00';
+    var selDk = state.selectedDate;
+    var wd = (parseYmd(selDk).getDay() + 6) % 7; // 0=월 … 6=일
+    if (wd >= 5) ttNoteEl.textContent = '토·일은 자유시간! 시간표는 월~금만 있어요';
+    else if (isAfterSchoolStart(selDk)) ttNoteEl.textContent = (selDk === SCHOOL_START) ? '개학식 · 방학 종료' : '방학 종료 · 학기 중';
+    else if (isHolidayOff(selDk)) ttNoteEl.textContent = HOLIDAYS[selDk] + ' · 스케줄 쉬는 날';
+    else if (isAcademyVacation(selDk)) ttNoteEl.textContent = '09:00 – 23:00 · 어반·Voca 휴원';
+    else ttNoteEl.textContent = '09:00 – 23:00';
 
     updateNowLine();
   }
@@ -1224,14 +1440,20 @@
       doneCount += n;
 
       var d = parseYmd(dk);
+      var hol = HOLIDAYS[dk] || '';
+      var isOpenDay = (dk === SCHOOL_START);
+      var dayNote = hol ? hol : (isOpenDay ? '개학식' : '');
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'stamp-day' + (complete ? ' complete' : '') + (dk === state.selectedDate ? ' selected' : '') + (dk === state.todayKey ? ' today' : '') + (i >= 5 ? ' we' : '');
+      b.className = 'stamp-day' + (complete ? ' complete' : '') + (dk === state.selectedDate ? ' selected' : '') + (dk === state.todayKey ? ' today' : '') + (i >= 5 ? ' we' : '') + (hol ? ' holiday' : '') + (isOpenDay ? ' open-day' : '');
       b.dataset.date = dk;
-      b.setAttribute('aria-label', WD_MON[i] + '요일 ' + d.getDate() + '일, 3개 중 ' + n + '개 완료' + (complete ? ', 별 달성' : ''));
+      if (dayNote) b.title = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + dayNote;
+      b.setAttribute('aria-label', WD_MON[i] + '요일 ' + d.getDate() + '일' + (dayNote ? ' ' + dayNote : '') + ', 3개 중 ' + n + '개 완료' + (complete ? ', 별 달성' : ''));
       b.innerHTML =
         '<span class="sd-name">' + WD_MON[i] + '</span>' +
         '<span class="sd-date">' + d.getDate() + '</span>' +
+        (hol ? '<span class="sd-tag holiday">' + esc(hol) + '</span>' : '') +
+        (isOpenDay ? '<span class="sd-tag open">개학식</span>' : '') +
         '<span class="sd-dots" aria-hidden="true">' +
           '<span class="sd-dot' + (rec.study ? ' on-study' : '') + '">학</span>' +
           '<span class="sd-dot' + (rec.korean ? ' on-korean' : '') + '">국</span>' +
@@ -1314,10 +1536,11 @@
       taskEls[t.key] = b;
     });
 
-    for (var h = 10; h <= 23; h++) {
+    for (var h = 9; h <= 23; h++) {
       var s = document.createElement('span');
       s.textContent = h + ':00';
       s.style.top = ((h * 60 - DAY_START) / DAY_SPAN * 100) + '%';
+      if (h === 9) s.classList.add('first');
       if (h === 23) s.classList.add('last');
       ttAxisEl.appendChild(s);
     }
@@ -1325,7 +1548,11 @@
     for (var i = 0; i < 5; i++) {
       var hd = document.createElement('div');
       hd.className = 'tt-dayhead';
-      hd.innerHTML = '<span class="wd">' + WD_MON[i] + '</span><span class="dt"></span><span class="today-tag">오늘</span>';
+      hd.innerHTML = '<span class="wd">' + WD_MON[i] + '</span><span class="dt"></span>' +
+        '<span class="hd-tags"><span class="today-tag">오늘</span>' +
+        '<span class="hd-tag hd-holiday" hidden></span>' +
+        '<span class="hd-tag hd-vac" hidden>방학 시작</span>' +
+        '<span class="hd-tag hd-open" hidden>개학식</span></span>';
       ttHeadEl.appendChild(hd);
       dayHeadEls.push(hd);
 
@@ -1353,6 +1580,8 @@
     initOrientation();
     buildStaticUI();
 
+    prevWeekBtn.addEventListener('click', function () { selectDate(addDays(state.selectedDate, -7)); });
+    nextWeekBtn.addEventListener('click', function () { selectDate(addDays(state.selectedDate, 7)); });
     prevBtn.addEventListener('click', function () { selectDate(addDays(state.selectedDate, -1)); });
     nextBtn.addEventListener('click', function () { selectDate(addDays(state.selectedDate, 1)); });
     todayBtn.addEventListener('click', function () { selectDate(state.todayKey); });
