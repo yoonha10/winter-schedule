@@ -520,6 +520,7 @@
   .blk-rose { background: #FFE7EE; color: #B0325C; border-left-color: #F39AB8; }
   .blk-teal { background: #DDF5F2; color: #0B6B65; border-left-color: #63CFC4; }
   .blk-purple { background: #EEE7FF; color: #5638BF; border-left-color: #B5A0F5; }
+  .blk-indigo { background: #E0E7FF; color: #3730A3; border-left-color: #818CF8; }
   .block.done { box-shadow: 0 0 0 2px rgba(13, 148, 136, .38); background: #C8F1EB; color: #075E58; }
 
   .tt-now {
@@ -817,7 +818,7 @@
   var MEMO_MAX = 120;
 
   var TASKS = [
-    { key: 'study',   label: '오늘의 학습', sub: '저녁 직전 18:30–19:00 · 30분', emoji: '✏️', dot: '학' },
+    { key: 'study',   label: '오늘의 학습', sub: '밤 시간에 완료 · 매일 체크', emoji: '✏️', dot: '학' },
     { key: 'korean',  label: '국어문제집',  sub: '자유시간 또는 저녁에 완료',       emoji: '📘', dot: '국' },
     { key: 'reading', label: '책읽기',     sub: '자기 전까지 완료',               emoji: '📖', dot: '책' }
   ];
@@ -839,7 +840,7 @@
     { label: '점심시간 · 201동', days: [0, 1, 2, 3, 4], start: 12 * 60,      end: 14 * 60,       color: 'orange' },
     { label: '테니스',           days: [0, 1, 4],       start: 14 * 60 + 30, end: 15 * 60,       color: 'green' },
     { label: '어반국어',         days: [2, 3],          start: 14 * 60 + 30, end: 16 * 60,       color: 'rose',   academy: true },
-    { label: '오늘의 학습',      days: [0, 1, 2, 3, 4], start: 18 * 60 + 30, end: 19 * 60,       color: 'teal',   task: 'study' },
+    { label: '수학여우',         days: [0, 2, 4],       start: 16 * 60 + 40, end: 18 * 60 + 40,  color: 'indigo' },
     { label: '저녁시간',         days: [0, 1, 2, 3, 4], start: 19 * 60,      end: 20 * 60,       color: 'orange' },
     { label: '화상영어',         days: [0, 2, 4],       start: 20 * 60 + 45, end: 21 * 60 + 15,  color: 'purple' },
     { label: '화상영어',         days: [1, 3],          start: 22 * 60 + 15, end: 22 * 60 + 30,  color: 'purple' }
