@@ -24,6 +24,7 @@
     --teal: #0EA5A5;
     --rose: #F06292;
     --purple: #7C5CFC;
+    --indigo: #6366F1;
     --amber: #F59E0B;
     --red: #EF4444;
     --radius-lg: 22px;
@@ -564,17 +565,19 @@
   .stamp-day:active { transform: scale(.96); }
   .stamp-day .sd-name { font-size: 10.5px; font-weight: 700; color: var(--ink-3); }
   .stamp-day .sd-date { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .stamp-day .sd-dots { display: flex; gap: 2px; margin-top: 2px; }
+  .stamp-day { container-type: inline-size; }
+  .stamp-day .sd-dots { display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%; padding: 0 2px; margin-top: 2px; }
   .sd-dot {
-    width: 15px; height: 15px;
+    flex: 1 1 0; min-width: 0; max-width: 15px; aspect-ratio: 1 / 1;
     border-radius: 50%;
     display: grid; place-items: center;
-    font-size: 8px; font-weight: 800; line-height: 1;
+    font-size: 7px; font-size: clamp(5.5px, 12cqw, 8px); font-weight: 800; line-height: 1;
     background: #EDF1F8;
     color: #A4B0C2;
   }
   .sd-dot.on-study { background: var(--teal); color: #fff; }
   .sd-dot.on-korean { background: var(--rose); color: #fff; }
+  .sd-dot.on-math { background: var(--indigo); color: #fff; }
   .sd-dot.on-reading { background: var(--blue); color: #fff; }
   .stamp-day .sd-star {
     position: absolute; top: 2px; right: 4px;
@@ -603,7 +606,6 @@
 
   @media (max-width: 1100px) {
     .app.mode-landscape .stamp-grid { gap: 4px; }
-    .app.mode-landscape .sd-dot { width: 12px; height: 12px; font-size: 7px; }
     .app.mode-landscape .stamp-day { min-height: 68px; padding: 6px 0 6px; }
   }
 
@@ -730,9 +732,9 @@
     <section class="card checklist-card" aria-labelledby="checkTitle">
       <div class="card-head">
         <h2 id="checkTitle">오늘의 할 일</h2>
-        <span class="progress-text"><span id="progressCount">0</span> / 3 완료</span>
+        <span class="progress-text"><span id="progressCount">0</span> / <span id="progressTotal">4</span> 완료</span>
       </div>
-      <div class="progress-bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+      <div class="progress-bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
         <div class="progress-fill" id="progressFill"></div>
       </div>
       <div class="load-hint">시트에서 불러오는 중…</div>
@@ -740,7 +742,7 @@
       <div class="celebrate" id="celebrate" hidden>
         <span class="cel-emoji" aria-hidden="true">🎉</span>
         <div class="cel-text">
-          <strong>오늘의 할 일 3개 모두 완료!</strong>
+          <strong>오늘의 할 일 <span id="celebrateCount">4</span>개 모두 완료!</strong>
           <span>정말 잘했어요 · ★ 도장 획득</span>
         </div>
         <span class="spark s1" aria-hidden="true">✦</span>
@@ -820,8 +822,11 @@
   var TASKS = [
     { key: 'study',   label: '오늘의 학습', sub: '밤 시간에 완료 · 매일 체크', emoji: '✏️', dot: '학' },
     { key: 'korean',  label: '국어문제집',  sub: '자유시간 또는 저녁에 완료',       emoji: '📘', dot: '국' },
+    { key: 'math',    label: '수학숙제',   sub: '매일 완료 · 체크',               emoji: '🔢', dot: '수' },
     { key: 'reading', label: '책읽기',     sub: '자기 전까지 완료',               emoji: '📖', dot: '책' }
   ];
+  var TASK_TOTAL = TASKS.length;          // 4
+  var WEEK_TOTAL = TASKS.length * 7;      // 28
 
   var DAY_START = 9 * 60;    // 09:00
   var DAY_END = 23 * 60;     // 23:00
@@ -849,7 +854,7 @@
 
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
   var WD_MON = ['월', '화', '수', '목', '금', '토', '일'];
-  var EMPTY = { study: false, korean: false, reading: false, memo: '', updatedAt: '' };
+  var EMPTY = { study: false, korean: false, math: false, reading: false, memo: '', updatedAt: '' };
 
   // ── DOM ────────────────────────────────────────────────
   function $(id) { return document.getElementById(id); }
@@ -873,10 +878,12 @@
   var errRetryBtn = $('errRetryBtn');
   var checkTitleEl = $('checkTitle');
   var progressCountEl = $('progressCount');
+  var progressTotalEl = $('progressTotal');
   var progressBarEl = $('progressBar');
   var progressFillEl = $('progressFill');
   var taskListEl = $('taskList');
   var celebrateEl = $('celebrate');
+  var celebrateCountEl = $('celebrateCount');
   var ttHeadEl = $('ttHead');
   var ttAxisEl = $('ttAxis');
   var ttColsEl = $('ttCols');
@@ -954,6 +961,7 @@
       out[k] = {
         study: !!r.study,
         korean: !!r.korean,
+        math: !!r.math,
         reading: !!r.reading,
         memo: typeof r.memo === 'string' ? r.memo : '',
         updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : ''
@@ -1301,10 +1309,13 @@
       el.querySelector('.task-check').textContent = on ? '✓' : '';
     });
     progressCountEl.textContent = String(done);
-    progressFillEl.style.width = (done / 3 * 100) + '%';
-    progressFillEl.classList.toggle('full', done === 3);
+    progressTotalEl.textContent = String(TASK_TOTAL);
+    celebrateCountEl.textContent = String(TASK_TOTAL);
+    progressFillEl.style.width = (done / TASK_TOTAL * 100) + '%';
+    progressFillEl.classList.toggle('full', done === TASK_TOTAL);
     progressBarEl.setAttribute('aria-valuenow', String(done));
-    var all = (done === 3);
+    progressBarEl.setAttribute('aria-valuemax', String(TASK_TOTAL));
+    var all = (done === TASK_TOTAL);
     celebrateEl.hidden = !all;
     if (all && state.prevAllDone === false) burstSparks();
     state.prevAllDone = all;
@@ -1436,8 +1447,9 @@
 
     dates.forEach(function (dk, i) {
       var rec = effectiveRecord(dk);
-      var n = (rec.study ? 1 : 0) + (rec.korean ? 1 : 0) + (rec.reading ? 1 : 0);
-      var complete = (n === 3);
+      var n = 0;
+      TASKS.forEach(function (t) { if (rec[t.key]) n++; });
+      var complete = (n === TASK_TOTAL);
       if (complete) stars++;
       doneCount += n;
 
@@ -1450,16 +1462,16 @@
       b.className = 'stamp-day' + (complete ? ' complete' : '') + (dk === state.selectedDate ? ' selected' : '') + (dk === state.todayKey ? ' today' : '') + (i >= 5 ? ' we' : '') + (hol ? ' holiday' : '') + (isOpenDay ? ' open-day' : '');
       b.dataset.date = dk;
       if (dayNote) b.title = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + dayNote;
-      b.setAttribute('aria-label', WD_MON[i] + '요일 ' + d.getDate() + '일' + (dayNote ? ' ' + dayNote : '') + ', 3개 중 ' + n + '개 완료' + (complete ? ', 별 달성' : ''));
+      b.setAttribute('aria-label', WD_MON[i] + '요일 ' + d.getDate() + '일' + (dayNote ? ' ' + dayNote : '') + ', ' + TASK_TOTAL + '개 중 ' + n + '개 완료' + (complete ? ', 별 달성' : ''));
       b.innerHTML =
         '<span class="sd-name">' + WD_MON[i] + '</span>' +
         '<span class="sd-date">' + d.getDate() + '</span>' +
         (hol ? '<span class="sd-tag holiday">' + esc(hol) + '</span>' : '') +
         (isOpenDay ? '<span class="sd-tag open">개학식</span>' : '') +
         '<span class="sd-dots" aria-hidden="true">' +
-          '<span class="sd-dot' + (rec.study ? ' on-study' : '') + '">학</span>' +
-          '<span class="sd-dot' + (rec.korean ? ' on-korean' : '') + '">국</span>' +
-          '<span class="sd-dot' + (rec.reading ? ' on-reading' : '') + '">책</span>' +
+          TASKS.map(function (t) {
+            return '<span class="sd-dot' + (rec[t.key] ? ' on-' + t.key : '') + '">' + esc(t.dot) + '</span>';
+          }).join('') +
         '</span>' +
         (complete ? '<span class="sd-star" aria-hidden="true">★</span>' : '');
       b.addEventListener('click', function () { selectDate(dk); });
@@ -1469,7 +1481,7 @@
     var a = parseYmd(dates[0]), z = parseYmd(dates[6]);
     stampWeekLabelEl.textContent = (a.getMonth() + 1) + '월 ' + a.getDate() + '일 – ' + (z.getMonth() + 1) + '월 ' + z.getDate() + '일';
     stampTitleEl.textContent = (monday === mondayOf(state.todayKey)) ? '이번 주 도장판' : '선택한 주 도장판';
-    stampTotalEl.textContent = '이번 주 ★ ' + stars + '일 · ' + doneCount + '/21';
+    stampTotalEl.textContent = '이번 주 ★ ' + stars + '일 · ' + doneCount + '/' + WEEK_TOTAL;
   }
 
   function renderMemo() {
